@@ -202,6 +202,28 @@ body {
     min-height: 14px;
 }
 
+.testnet-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.testnet-btn {
+    flex: 1;
+    border: none;
+    border-radius: 10px;
+    padding: 11px 0;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.15s;
+}
+.testnet-btn:hover { opacity: 0.85; }
+.testnet-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.open-btn { background: var(--green); color: #05130d; }
+.close-btn { background: #2a303f; color: var(--text); border: 1px solid var(--border); }
+
 .disclaimer {
     color: var(--text-dim);
     font-size: 11px;

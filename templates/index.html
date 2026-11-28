@@ -43,7 +43,7 @@
 
         <div class="pnl-row">
             <div>
-                <div class="field-label">PnL (<span id="pnl-unit">SOL</span>)</div>
+                <div class="field-label">PnL (<span id="pnl-unit">USDT</span>)</div>
                 <div class="pnl-value" id="pnl-value">0.0000</div>
             </div>
             <div class="roi-block">
@@ -54,12 +54,12 @@
 
         <div class="fields-grid">
             <div class="field">
-                <label for="qty-input">Tamaño (Cont)</label>
-                <input id="qty-input" type="number" min="0" step="1" value="10">
+                <label for="qty-input">Cantidad (<span class="qty-unit">SOL</span>)</label>
+                <input id="qty-input" type="number" min="0" step="0.001" value="10">
             </div>
             <div class="field">
-                <label for="margin-input">Margen (<span class="margin-unit">SOL</span>)</label>
-                <input id="margin-input" type="number" min="0" step="0.0001" value="0.3066">
+                <label for="margin-input">Margen (<span class="margin-unit">USDT</span>)</label>
+                <input id="margin-input" type="number" min="0" step="0.01" value="193.9">
             </div>
             <div class="field">
                 <label for="entry-input">Precio de entrada</label>
@@ -76,12 +76,20 @@
         </div>
 
         <div class="status-line" id="status-line"></div>
+
+        <div class="testnet-row">
+            <button id="testnet-open" class="testnet-btn open-btn">Abrir en Testnet</button>
+            <button id="testnet-close" class="testnet-btn close-btn">Cerrar en Testnet</button>
+        </div>
+        <div class="status-line" id="testnet-status"></div>
     </div>
 
     <p class="disclaimer">
         Simulador educativo. Los precios de marca se obtienen en vivo de Binance (spot);
         el PnL, el ROI y el precio de liquidación se calculan con fórmulas simplificadas
         de margen aislado, no reproducen exactamente el motor de un exchange real.
+        "Abrir/Cerrar en Testnet" sí manda órdenes reales — pero al Binance Futures
+        Testnet (USDⓈ-M), con fondos ficticios, no a tu cuenta real.
     </p>
 </div>
 

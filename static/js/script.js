@@ -15,6 +15,10 @@ const els = {
     markPrice: document.getElementById("mark-price"),
     liqPrice: document.getElementById("liq-price"),
     statusLine: document.getElementById("status-line"),
+    qtyUnit: document.querySelector(".qty-unit"),
+    testnetOpenBtn: document.getElementById("testnet-open"),
+    testnetCloseBtn: document.getElementById("testnet-close"),
+    testnetStatus: document.getElementById("testnet-status"),
 };
 
 const state = {
@@ -34,6 +38,16 @@ function baseAsset(symbol) {
         }
     }
     return upper;
+}
+
+function quoteAsset(symbol) {
+    const upper = symbol.trim().toUpperCase();
+    for (const suffix of QUOTE_SUFFIXES) {
+        if (upper.endsWith(suffix) && upper.length > suffix.length) {
+            return suffix;
+        }
+    }
+    return "USDT";
 }
 
 function formatNumber(value, decimals) {
@@ -71,9 +85,11 @@ function recalculate() {
     const leverage = parseFloat(els.leverageInput.value);
     const mark = state.markPrice;
 
-    const asset = baseAsset(els.symbolInput.value);
-    els.pnlUnit.textContent = asset || "—";
-    els.marginUnit.textContent = asset || "—";
+    const base = baseAsset(els.symbolInput.value);
+    const quote = quoteAsset(els.symbolInput.value);
+    els.qtyUnit.textContent = base || "—";
+    els.pnlUnit.textContent = quote || "—";
+    els.marginUnit.textContent = quote || "—";
 
     if (Number.isFinite(mark)) {
         els.markPrice.textContent = formatNumber(mark, priceDecimals(mark));
@@ -183,6 +199,67 @@ els.marginInput.addEventListener("input", () => {
 
 [els.leverageInput, els.qtyInput, els.entryInput].forEach((el) => {
     el.addEventListener("input", recalculate);
+});
+
+function setTestnetStatus(message, isError = false) {
+    els.testnetStatus.textContent = message;
+    els.testnetStatus.style.color = isError ? "var(--red)" : "var(--green)";
+}
+
+function setTestnetButtonsDisabled(disabled) {
+    els.testnetOpenBtn.disabled = disabled;
+    els.testnetCloseBtn.disabled = disabled;
+}
+
+els.testnetOpenBtn.addEventListener("click", async () => {
+    const symbol = els.symbolInput.value.trim().toUpperCase();
+    const quantity = parseFloat(els.qtyInput.value);
+    const leverage = parseFloat(els.leverageInput.value);
+    const side = state.side === "long" ? "BUY" : "SELL";
+
+    if (!symbol || !Number.isFinite(quantity) || quantity <= 0 || !Number.isFinite(leverage) || leverage <= 0) {
+        setTestnetStatus("Revisá símbolo, cantidad y apalancamiento antes de abrir.", true);
+        return;
+    }
+
+    setTestnetButtonsDisabled(true);
+    setTestnetStatus("Enviando orden al testnet…");
+    try {
+        const response = await fetch("/api/testnet/open", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ symbol, side, quantity, leverage }),
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "error desconocido");
+        setTestnetStatus(`Orden ejecutada: ${side} ${data.quantity_sent} ${symbol} (orderId ${data.order.orderId})`);
+    } catch (err) {
+        setTestnetStatus(`No se pudo abrir: ${err.message}`, true);
+    } finally {
+        setTestnetButtonsDisabled(false);
+    }
+});
+
+els.testnetCloseBtn.addEventListener("click", async () => {
+    const symbol = els.symbolInput.value.trim().toUpperCase();
+    if (!symbol) return;
+
+    setTestnetButtonsDisabled(true);
+    setTestnetStatus("Cerrando posición en el testnet…");
+    try {
+        const response = await fetch("/api/testnet/close", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ symbol }),
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "error desconocido");
+        setTestnetStatus(`Posición cerrada (orderId ${data.order.orderId})`);
+    } catch (err) {
+        setTestnetStatus(`No se pudo cerrar: ${err.message}`, true);
+    } finally {
+        setTestnetButtonsDisabled(false);
+    }
 });
 
 state.lastPolledSymbol = els.symbolInput.value.trim().toUpperCase();
